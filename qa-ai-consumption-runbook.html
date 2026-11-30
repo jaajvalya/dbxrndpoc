@@ -17,8 +17,6 @@
       --warn-soft: #fbf3e4;
       --code-bg: #142028;
       --code-ink: #e7eef2;
-      --ok: #1d6b45;
-      --ok-soft: #e7f5ee;
     }
 
     * { box-sizing: border-box; }
@@ -36,10 +34,7 @@
       padding: 48px 24px 40px;
     }
 
-    header .wrap, main {
-      max-width: 920px;
-      margin: 0 auto;
-    }
+    header .wrap, main { max-width: 920px; margin: 0 auto; }
 
     .eyebrow {
       letter-spacing: 0.08em;
@@ -58,7 +53,7 @@
 
     header p {
       margin: 0;
-      max-width: 68ch;
+      max-width: 70ch;
       color: #d5e8e8;
     }
 
@@ -72,17 +67,8 @@
       margin: 0 0 18px;
     }
 
-    h2 {
-      font-size: 22px;
-      margin: 0 0 8px;
-      line-height: 1.3;
-    }
-
-    h3 {
-      font-size: 16px;
-      margin: 22px 0 8px;
-    }
-
+    h2 { font-size: 22px; margin: 0 0 8px; line-height: 1.3; }
+    h3 { font-size: 16px; margin: 22px 0 8px; }
     p { margin: 0 0 14px; }
 
     .step-no {
@@ -96,11 +82,7 @@
       margin-bottom: 10px;
     }
 
-    ol.tasks {
-      margin: 0 0 16px;
-      padding-left: 22px;
-    }
-
+    ol.tasks { margin: 0 0 16px; padding-left: 22px; }
     ol.tasks li { margin: 0 0 8px; }
     ol.tasks li::marker { color: var(--accent); font-weight: 700; }
 
@@ -118,15 +100,9 @@
       padding: 10px 12px;
     }
 
-    th {
-      background: #f7fafb;
-      font-weight: 650;
-      width: 28%;
-    }
+    th { background: #f7fafb; font-weight: 650; width: 28%; }
 
-    code, pre {
-      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-    }
+    code, pre { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; }
 
     code {
       background: var(--accent-soft);
@@ -147,11 +123,7 @@
       margin: 0 0 16px;
     }
 
-    pre code {
-      background: transparent;
-      color: inherit;
-      padding: 0;
-    }
+    pre code { background: transparent; color: inherit; padding: 0; }
 
     .note, .gate {
       border-radius: 10px;
@@ -159,30 +131,14 @@
       margin: 0 0 16px;
     }
 
-    .note {
-      background: var(--accent-soft);
-      color: #134646;
-    }
-
-    .gate {
-      background: var(--warn-soft);
-      color: #5c3d0c;
-    }
-
+    .note { background: var(--accent-soft); color: #134646; }
+    .gate { background: var(--warn-soft); color: #5c3d0c; }
     .note strong, .gate strong { display: block; margin-bottom: 4px; }
 
-    ul.clean {
-      margin: 0 0 16px;
-      padding-left: 20px;
-    }
-
+    ul.clean { margin: 0 0 16px; padding-left: 20px; }
     ul.clean li { margin: 0 0 6px; }
 
-    .owner {
-      color: var(--muted);
-      font-size: 14px;
-      margin: 0 0 14px;
-    }
+    .owner { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
 
     footer {
       max-width: 920px;
@@ -199,11 +155,11 @@
       <p class="eyebrow">Azure Databricks · QA instance · AI PoC</p>
       <h1>QA AI consumption layer</h1>
       <p>
-        Sequential procedure to publish one year of production silver data for
+        Sequential procedure to expose one year of production silver
         <code style="background:#164646;color:#dff6f6">device_history_enriched</code>
         and
-        <code style="background:#164646;color:#dff6f6">device_history_error</code>,
-        in a new QA catalog, to a dedicated AI reader group.
+        <code style="background:#164646;color:#dff6f6">device_history_error</code>
+        in a QA catalog. The Delta files stay in production storage. QA stores the catalog, the one-year views, and the grants.
       </p>
     </div>
   </header>
@@ -213,36 +169,37 @@
       <span class="step-no">Step 0</span>
       <h2>Lock the design</h2>
       <p>
-        Use a QA consumption catalog that exposes only a rolling one-year window of the two production silver tables. Grant the AI group read access on that catalog alone.
+        The AI team queries a QA catalog. Each query reads the production Delta files through a one-year view. The QA catalog holds metadata only.
       </p>
       <table>
         <tbody>
           <tr><th>Catalog</th><td><code>qa_ai_consume</code>, bound to the QA workspace</td></tr>
-          <tr><th>Schema</th><td><code>device</code> for a physical copy. <code>device_ai_share</code> when the objects arrive from the share.</td></tr>
-          <tr><th>Identity</th><td>Entra ID group <code>sg-dbx-qa-ai-readers</code>, synced to the Databricks account with SCIM</td></tr>
-          <tr><th>Owner</th><td><code>sg-dbx-data-platform-admins</code> owns the catalog, views, and tables</td></tr>
+          <tr><th>Objects</th><td>Two views: <code>device_history_enriched</code> and <code>device_history_error</code></td></tr>
           <tr><th>Window</th><td>Rolling 12 months on <code>event_date</code></td></tr>
-          <tr><th>Objects</th><td><code>device_history_enriched</code>, <code>device_history_error</code></td></tr>
-          <tr><th>Privilege</th><td><code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>SELECT</code></td></tr>
-          <tr><th>Delivery</th><td>Delta Sharing (Step 4A), or a one-year copy into QA storage (Step 4B)</td></tr>
+          <tr><th>Identity</th><td>Entra ID group <code>sg-dbx-qa-ai-readers</code>, synced with SCIM</td></tr>
+          <tr><th>Owner</th><td><code>sg-dbx-data-platform-admins</code> owns the catalog and the views</td></tr>
+          <tr><th>Privilege</th><td><code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>SELECT</code> on the two views</td></tr>
+          <tr><th>Data files</th><td>Remain in the production silver table locations</td></tr>
+          <tr><th>Same metastore</th><td>Step 4. Views in <code>qa_ai_consume.device</code></td></tr>
+          <tr><th>Separate metastores</th><td>Step 5. Databricks-to-Databricks Delta Share, mounted as <code>qa_ai_consume</code></td></tr>
         </tbody>
       </table>
       <div class="note">
         <strong>Names to replace before you run anything</strong>
-        Production source is written as <code>prod_silver.device</code>. The time column is written as <code>event_date</code>. Storage account, workspace id, metastore sharing identifier, and provider name are placeholders.
+        Production source is written as <code>prod_silver.device</code>. The time column is written as <code>event_date</code>. Workspace id, metastore sharing identifier, and provider name are placeholders.
       </div>
     </section>
 
     <section>
       <span class="step-no">Step 1</span>
-      <h2>Confirm source, classification, and path</h2>
+      <h2>Confirm source, classification, and metastore</h2>
       <p class="owner">Owner: silver-layer owner with security</p>
       <ol class="tasks">
         <li>Record the production catalog, schema, and both table names.</li>
         <li>Record the column that defines one year. Prefer the partition column so the window stays cheap to scan.</li>
-        <li>Confirm device identifiers and telemetry are cleared for QA and for the AI team. If production column masks or row filters exist, the share view owner must remain subject to those controls, or the view must project the approved form.</li>
-        <li>In the QA metastore, copy the Delta Sharing identifier from Catalog Explorer, or run the statement below.</li>
-        <li>Choose delivery. Use Step 4A when QA is allowed to read these production tables through Delta Sharing. Use Step 4B when the extract must be stored in the QA subscription.</li>
+        <li>Confirm device identifiers and telemetry are cleared for the AI team in QA. If production column masks or row filters exist, the view owner must remain subject to those controls, or the view must project the approved form.</li>
+        <li>Run the metastore query in the production workspace and again in the QA workspace.</li>
+        <li>If both workspaces return the same metastore id, continue at Step 4 after the group exists. If the ids differ, continue at Step 5 after the group exists.</li>
       </ol>
       <pre><code>SELECT CURRENT_METASTORE();</code></pre>
     </section>
@@ -254,7 +211,7 @@
       <ol class="tasks">
         <li>In Microsoft Entra ID, create the security group <code>sg-dbx-qa-ai-readers</code>.</li>
         <li>Add the AI PoC users to that group.</li>
-        <li>Confirm SCIM has provisioned the group to the Databricks account. Grants in later steps use this account group.</li>
+        <li>Confirm SCIM has provisioned the group to the Databricks account. Later grants use this account group.</li>
         <li>Assign the group to the QA workspace with workspace access and Databricks SQL access, or the consumer entitlement used in QA.</li>
         <li>Grant the group <strong>Can use</strong> on the QA SQL warehouse they will query through.</li>
         <li>Confirm the group is visible in Databricks.</li>
@@ -264,21 +221,39 @@
 
     <section>
       <span class="step-no">Step 3</span>
-      <h2>Create the QA consumption catalog</h2>
-      <p class="owner">Owner: metastore admin, or a principal with <code>CREATE CATALOG</code>. Run in the QA workspace.</p>
+      <h2>Follow the path that matches the metastore</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th>Same metastore</th>
+            <td>Complete Step 4. Create views in <code>qa_ai_consume</code>. A view stores the query definition. Query execution reads <code>prod_silver</code>.</td>
+          </tr>
+          <tr>
+            <th>Separate metastores</th>
+            <td>Complete Step 5. Share the two one-year views to the QA metastore and mount that share as <code>qa_ai_consume</code>. The recipient reads the provider’s Delta files.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>After Step 4 or Step 5, continue at Step 6.</p>
+    </section>
+
+    <section>
+      <span class="step-no">Step 4</span>
+      <h2>Same metastore: publish one-year views</h2>
+      <p class="owner">Owner: metastore admin and the platform owner group. Skip this step when the metastores differ.</p>
       <ol class="tasks">
-        <li>Use a QA storage container that is already registered as a Unity Catalog external location. The managed location keeps any materialized tables inside QA storage.</li>
-        <li>Create the catalog and assign the platform owner group.</li>
-        <li>Bind the catalog to the QA workspace only.</li>
-        <li>Create the <code>device</code> schema when you will load a physical copy in Step 4B. For the share path, the schema arrives with the share in Step 4A.</li>
+        <li>Create <code>qa_ai_consume</code> with no managed location. The catalog will contain views and grants.</li>
+        <li>Bind <code>qa_ai_consume</code> to the QA workspace.</li>
+        <li>Let the QA workspace resolve <code>prod_silver</code>. If that catalog is already open to every workspace on the metastore, leave its isolation mode unchanged. If it is isolated, add the QA workspace as a read-only binding and keep every existing production workspace binding.</li>
+        <li>Create the schema and the two views from a workspace that can read <code>prod_silver</code> and write <code>qa_ai_consume</code>.</li>
+        <li>Assign ownership of the catalog, schema, and views to <code>sg-dbx-data-platform-admins</code>. That group needs <code>SELECT</code> on both production tables, because Unity Catalog evaluates the views with the owner’s privileges.</li>
+        <li>Confirm each view returns only the intended window. <code>min_event_date</code> should sit on the 12-month boundary.</li>
       </ol>
       <pre><code>CREATE CATALOG IF NOT EXISTS qa_ai_consume
-MANAGED LOCATION 'abfss://ai-consume@&lt;qa-storage-account&gt;.dfs.core.windows.net/qa_ai_consume'
-COMMENT 'QA AI consumption catalog. One-year production device history for the AI PoC.';
+COMMENT 'QA AI consumption catalog. One-year views over production device history. Data files remain in production.';
 
 ALTER CATALOG qa_ai_consume
 OWNER TO `sg-dbx-data-platform-admins`;</code></pre>
-      <p>Bind the catalog with the Databricks CLI:</p>
       <pre><code>databricks catalogs update qa_ai_consume --isolation-mode ISOLATED
 
 databricks workspace-bindings update-bindings catalog qa_ai_consume \
@@ -290,47 +265,55 @@ databricks workspace-bindings update-bindings catalog qa_ai_consume \
       }
     ]
   }'</code></pre>
-      <p>Schema for the physical-copy path:</p>
+      <p>Add this binding only when <code>prod_silver</code> is already isolated. The <code>add</code> action keeps the current production bindings.</p>
+      <pre><code>databricks workspace-bindings update-bindings catalog prod_silver \
+  --json '{
+    "add": [
+      {
+        "workspace_id": &lt;qa-workspace-id&gt;,
+        "binding_type": "BINDING_TYPE_READ_ONLY"
+      }
+    ]
+  }'</code></pre>
       <pre><code>CREATE SCHEMA IF NOT EXISTS qa_ai_consume.device
-COMMENT 'One-year device history for the QA AI PoC';
+COMMENT 'One-year views over production device history';
 
-ALTER SCHEMA qa_ai_consume.device
-OWNER TO `sg-dbx-data-platform-admins`;</code></pre>
-      <div class="gate">
-        <strong>Share path</strong>
-        If Step 4A creates the catalog from the share, and an empty <code>qa_ai_consume</code> catalog already exists, mount the share as <code>qa_ai_consume_share</code> and bind that catalog to the QA workspace. A catalog created from a share is read-only.
-      </div>
+CREATE OR REPLACE VIEW qa_ai_consume.device.device_history_enriched
+COMMENT 'Rolling 12-month window of prod_silver.device.device_history_enriched'
+AS
+SELECT *
+FROM prod_silver.device.device_history_enriched
+WHERE event_date &gt;= add_months(current_date(), -12);
+
+CREATE OR REPLACE VIEW qa_ai_consume.device.device_history_error
+COMMENT 'Rolling 12-month window of prod_silver.device.device_history_error'
+AS
+SELECT *
+FROM prod_silver.device.device_history_error
+WHERE event_date &gt;= add_months(current_date(), -12);
+
+ALTER SCHEMA qa_ai_consume.device OWNER TO `sg-dbx-data-platform-admins`;
+ALTER VIEW qa_ai_consume.device.device_history_enriched OWNER TO `sg-dbx-data-platform-admins`;
+ALTER VIEW qa_ai_consume.device.device_history_error OWNER TO `sg-dbx-data-platform-admins`;</code></pre>
+      <pre><code>SELECT
+  min(event_date) AS min_event_date,
+  max(event_date) AS max_event_date,
+  count(*) AS row_count
+FROM qa_ai_consume.device.device_history_enriched;</code></pre>
+      <p>Repeat the min, max, and count query for <code>device_history_error</code>. In Step 6, grant schema <code>qa_ai_consume.device</code>.</p>
     </section>
 
     <section>
-      <span class="step-no">Step 4</span>
-      <h2>Choose how the one-year window is delivered</h2>
-      <p>Complete one of the two procedures below, then continue at Step 5.</p>
-      <table>
-        <tbody>
-          <tr>
-            <th>Step 4A · Share</th>
-            <td>QA may read production through Databricks-to-Databricks Delta Sharing. Rows stay in production storage, stay current, and are read-only. The one-year predicate lives in the shared views.</td>
-          </tr>
-          <tr>
-            <th>Step 4B · Copy</th>
-            <td>The extract must live in the QA subscription. A service principal copies the one-year window into managed tables in <code>qa_ai_consume</code>. AI users receive access only to that catalog.</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section>
-      <span class="step-no">Step 4A</span>
-      <h2>Publish a one-year share from production</h2>
-      <p class="owner">Owner: production metastore admin. Provider statements run in production.</p>
+      <span class="step-no">Step 5</span>
+      <h2>Separate metastores: share the one-year views</h2>
+      <p class="owner">Owner: production metastore admin. Skip this step when both workspaces share one metastore.</p>
       <ol class="tasks">
-        <li>Create a dedicated schema and two windowed views. Share the views so the one-year predicate stays under platform control.</li>
-        <li>Assign both views to the platform owner group.</li>
-        <li>Confirm the view owner can read both base tables, and that each view returns only the intended window. <code>min_event_date</code> should sit on the 12-month boundary.</li>
-        <li>Create the share, add both views, create the QA metastore as a recipient, and grant <code>SELECT</code> on the share.</li>
-        <li>In the QA workspace, create the catalog from the share. <code>&lt;provider-name&gt;</code> is the provider that appears after the recipient grant.</li>
-        <li>Bind that catalog to the QA workspace, using the same isolation commands as Step 3.</li>
+        <li>In production, create a schema that contains only the two windowed views.</li>
+        <li>Assign the views to the platform owner group. The owner needs <code>SELECT</code> on both base tables.</li>
+        <li>Confirm each view returns only the 12-month window.</li>
+        <li>Create the share, add both views, register the QA metastore as the recipient, and grant <code>SELECT</code> on the share.</li>
+        <li>In the QA workspace, mount the share as catalog <code>qa_ai_consume</code>. A catalog created from a share is read-only and has no local copy of the Delta files.</li>
+        <li>Bind that catalog to the QA workspace.</li>
       </ol>
       <pre><code>CREATE SCHEMA IF NOT EXISTS prod_silver.device_ai_share
 COMMENT 'Views approved for sharing to QA AI consumption';
@@ -354,14 +337,12 @@ OWNER TO `sg-dbx-data-platform-admins`;
 
 ALTER VIEW prod_silver.device_ai_share.device_history_error
 OWNER TO `sg-dbx-data-platform-admins`;</code></pre>
-      <pre><code>SHOW GRANTS ON TABLE prod_silver.device.device_history_enriched;
-
-SELECT
+      <pre><code>SELECT
   min(event_date) AS min_event_date,
   max(event_date) AS max_event_date,
   count(*) AS row_count
 FROM prod_silver.device_ai_share.device_history_enriched;</code></pre>
-      <p>Repeat the min, max, and count query for <code>device_history_error</code>.</p>
+      <p>Repeat the check for <code>device_history_error</code>.</p>
       <pre><code>CREATE SHARE IF NOT EXISTS prod_silver_ai_1y
 COMMENT 'Rolling 12-month device history for the QA AI PoC';
 
@@ -379,68 +360,50 @@ GRANT SELECT ON SHARE prod_silver_ai_1y TO RECIPIENT qa_metastore;</code></pre>
 
 CREATE CATALOG IF NOT EXISTS qa_ai_consume
 USING SHARE `&lt;provider-name&gt;`.`prod_silver_ai_1y`
-COMMENT 'Shared one-year production device history for QA AI PoC';</code></pre>
+COMMENT 'Shared one-year production device history for the QA AI PoC';</code></pre>
+      <pre><code>databricks catalogs update qa_ai_consume --isolation-mode ISOLATED
+
+databricks workspace-bindings update-bindings catalog qa_ai_consume \
+  --json '{
+    "add": [
+      {
+        "workspace_id": &lt;qa-workspace-id&gt;,
+        "binding_type": "BINDING_TYPE_READ_WRITE"
+      }
+    ]
+  }'</code></pre>
+      <p>In Step 6, grant schema <code>qa_ai_consume.device_ai_share</code>. That is the schema name published by the share.</p>
     </section>
 
     <section>
-      <span class="step-no">Step 4B</span>
-      <h2>Copy one year into QA storage</h2>
-      <p class="owner">Owner: data platform. The job identity can read production silver and create tables in <code>qa_ai_consume</code>. Its workspace can see both catalogs.</p>
-      <ol class="tasks">
-        <li>Deep-clone the one-year window of each table into the QA catalog.</li>
-        <li>If <code>DEEP CLONE</code> cannot take the filter on your runtime, load with <code>CREATE TABLE … AS SELECT</code> and the same <code>WHERE</code> clause.</li>
-        <li>Assign both tables to the platform owner group.</li>
-        <li>For a frozen PoC cut, record the as-of timestamp in the table comment. For a refreshed PoC, schedule the clone. A later <code>CREATE OR REPLACE TABLE … DEEP CLONE</code> is incremental.</li>
-      </ol>
-      <pre><code>CREATE OR REPLACE TABLE qa_ai_consume.device.device_history_enriched
-DEEP CLONE prod_silver.device.device_history_enriched
-WHERE event_date &gt;= add_months(current_date(), -12);
-
-CREATE OR REPLACE TABLE qa_ai_consume.device.device_history_error
-DEEP CLONE prod_silver.device.device_history_error
-WHERE event_date &gt;= add_months(current_date(), -12);
-
-ALTER TABLE qa_ai_consume.device.device_history_enriched
-OWNER TO `sg-dbx-data-platform-admins`;
-
-ALTER TABLE qa_ai_consume.device.device_history_error
-OWNER TO `sg-dbx-data-platform-admins`;
-
-COMMENT ON TABLE qa_ai_consume.device.device_history_enriched
-IS 'PoC snapshot of production silver. Source as-of &lt;timestamp&gt;. Window: event_date &gt;= add_months(current_date(), -12) at load.';</code></pre>
-    </section>
-
-    <section>
-      <span class="step-no">Step 5</span>
+      <span class="step-no">Step 6</span>
       <h2>Grant the AI group read access</h2>
       <p class="owner">Owner: catalog owner. Run in QA.</p>
-      <p>
-        On a shared catalog, grant the schema published by the share. With Step 4A as written, that schema is <code>device_ai_share</code>. With Step 4B, the schema is <code>device</code>.
-      </p>
+      <p>Use <code>device</code> after Step 4. Use <code>device_ai_share</code> after Step 5. Grant the group on these two views only.</p>
       <pre><code>GRANT USE CATALOG ON CATALOG qa_ai_consume
 TO `sg-dbx-qa-ai-readers`;
 
 GRANT USE SCHEMA ON SCHEMA qa_ai_consume.device
 TO `sg-dbx-qa-ai-readers`;
 
-GRANT SELECT ON TABLE qa_ai_consume.device.device_history_enriched
+GRANT SELECT ON VIEW qa_ai_consume.device.device_history_enriched
 TO `sg-dbx-qa-ai-readers`;
 
-GRANT SELECT ON TABLE qa_ai_consume.device.device_history_error
+GRANT SELECT ON VIEW qa_ai_consume.device.device_history_error
 TO `sg-dbx-qa-ai-readers`;</code></pre>
       <pre><code>SHOW GRANTS ON CATALOG qa_ai_consume;
 SHOW GRANTS ON SCHEMA qa_ai_consume.device;
-SHOW GRANTS ON TABLE qa_ai_consume.device.device_history_enriched;</code></pre>
+SHOW GRANTS ON VIEW qa_ai_consume.device.device_history_enriched;</code></pre>
       <div class="note">
         <strong>Expected grants</strong>
-        The group holds <code>USE CATALOG</code>, <code>USE SCHEMA</code>, and <code>SELECT</code> on these two objects. Leave <code>MODIFY</code>, <code>CREATE</code>, and <code>ALL PRIVILEGES</code> off this grant.
+        The group holds <code>USE CATALOG</code>, <code>USE SCHEMA</code>, and <code>SELECT</code>. Leave <code>MODIFY</code>, <code>CREATE</code>, and <code>ALL PRIVILEGES</code> off this grant. Leave the group without privileges on <code>prod_silver</code>.
       </div>
     </section>
 
     <section>
-      <span class="step-no">Step 6</span>
+      <span class="step-no">Step 7</span>
       <h2>Validate as an AI user</h2>
-      <p class="owner">Sign in as a member of <code>sg-dbx-qa-ai-readers</code> who is not a metastore admin. Use the QA SQL warehouse.</p>
+      <p class="owner">Sign in as a member of <code>sg-dbx-qa-ai-readers</code> who is not a metastore admin. Use the QA SQL warehouse. Replace <code>device</code> with <code>device_ai_share</code> when the catalog came from the share.</p>
       <pre><code>SHOW CATALOGS;
 
 SELECT
@@ -457,34 +420,37 @@ FROM qa_ai_consume.device.device_history_error;</code></pre>
       <h3>Acceptance</h3>
       <ul class="clean">
         <li>Both queries return data, and <code>min_event_date</code> is inside the 12-month window.</li>
-        <li><code>SHOW CATALOGS</code> in the QA workspace does not list the production silver catalog for this user.</li>
-        <li><code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code> on either table fails.</li>
-        <li>A query against <code>prod_silver.device.device_history_enriched</code> fails for this user.</li>
+        <li>The AI user has no <code>USE CATALOG</code> or <code>SELECT</code> grant on <code>prod_silver</code>.</li>
+        <li>A direct query against <code>prod_silver.device.device_history_enriched</code> fails for this user.</li>
+        <li><code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code> on either view fails.</li>
         <li><code>system.access.audit</code> shows the user’s <code>SELECT</code> against <code>qa_ai_consume</code>.</li>
+        <li>QA storage has no second copy of these two tables. Catalog Explorer shows views, or a share catalog, for <code>qa_ai_consume</code>.</li>
       </ul>
     </section>
 
     <section>
-      <span class="step-no">Step 7</span>
+      <span class="step-no">Step 8</span>
       <h2>Hand over the contract</h2>
       <table>
         <tbody>
           <tr><th>Catalog</th><td><code>qa_ai_consume</code></td></tr>
-          <tr><th>Objects</th><td><code>device.device_history_enriched</code> and <code>device.device_history_error</code>, or <code>device_ai_share</code> for the share path</td></tr>
-          <tr><th>Window</th><td><code>event_date &gt;= add_months(current_date(), -12)</code>, evaluated in the platform view or at load time</td></tr>
+          <tr><th>Same metastore</th><td><code>device.device_history_enriched</code>, <code>device.device_history_error</code></td></tr>
+          <tr><th>Separate metastores</th><td><code>device_ai_share.device_history_enriched</code>, <code>device_ai_share.device_history_error</code></td></tr>
+          <tr><th>Window</th><td><code>event_date &gt;= add_months(current_date(), -12)</code>, evaluated when the view runs</td></tr>
+          <tr><th>Data location</th><td>Production silver Delta files. The QA catalog stores the view definition and the grants.</td></tr>
           <tr><th>Warehouse</th><td>QA SQL warehouse where the group has Can use</td></tr>
-          <tr><th>Refresh</th><td>Live through the share, or the clone schedule and as-of timestamp for a copy</td></tr>
+          <tr><th>Freshness</th><td>The view reads current production data inside the rolling 12-month window</td></tr>
           <tr><th>Membership</th><td>Changes go through <code>sg-dbx-qa-ai-readers</code> in Entra ID</td></tr>
         </tbody>
       </table>
       <div class="gate">
         <strong>When the PoC ends</strong>
-        Remove the recipient from the share, or drop the QA tables, then revoke the catalog grants. Dropping the recipient or the share removes access for the share path in one step.
+        Revoke the catalog grants. On the share path, drop the recipient or the share. On the same-metastore path, drop the two views. The production silver tables stay in place.
       </div>
     </section>
   </main>
   <footer>
-    QA AI consumption runbook for the device history PoC. Replace placeholder catalog, column, storage, workspace, and sharing identifiers before execution.
+    QA AI consumption runbook for the device history PoC. The QA catalog is a one-year read window over production silver. Replace placeholder catalog, column, workspace, and sharing identifiers before execution.
   </footer>
 </body>
 </html>
